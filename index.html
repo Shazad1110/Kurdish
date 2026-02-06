@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+ 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com; img-src 'self' data: blob:; connect-src 'self';">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+    <title>ئاڵای کوردستان لەسەر وێنە</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @font-face {
+            font-family: 'Ameer';
+            src: url('assets/ameer.ttf') format('truetype');
+        }
+ 
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+ 
+        body {
+            font-family: 'Ameer', Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            transition: background 0.3s ease;
+        }
+ 
+        .container {
+            background: #1e293b;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+ 
+        .upload-area {
+            background: #0f172a;
+            border: 3px dashed #475569;
+            transition: all 0.3s ease;
+        }
+ 
+        .upload-area:hover {
+            border-color: #3b82f6;
+            background: #1e293b;
+        }
+ 
+        .upload-area.dragover {
+            border-color: #3b82f6 !important;
+            background: #1e293b !important;
+            transform: scale(1.02);
+        }
+ 
+        #previewCanvas {
+            max-width: 100%;
+            max-height: 70vh;
+            width: auto;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+            background: #0f172a;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+ 
+        .slider-container {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+ 
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #334155;
+            outline: none;
+            -webkit-appearance: none;
+        }
+ 
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.5);
+        }
+ 
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.5);
+        }
+ 
+        .stat-box {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            border: 1px solid #3b82f6;
+        }
+ 
+        .btn-primary {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            border: none;
+            transition: all 0.3s ease;
+        }
+ 
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+        }
+ 
+        .btn-success {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border: none;
+            transition: all 0.3s ease;
+        }
+ 
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        }
+ 
+        .btn-secondary {
+            background: #475569;
+            border: none;
+            transition: all 0.3s ease;
+        }
+ 
+        .btn-secondary:hover {
+            background: #64748b;
+            transform: translateY(-2px);
+        }
+ 
+        .blend-mode-btn.active {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%) !important;
+            box-shadow: 0 5px 15px rgba(124, 58, 237, 0.4);
+        }
+ 
+        .loading {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 4px solid rgba(59, 130, 246, 0.3);
+            border-radius: 50%;
+            border-top-color: #3b82f6;
+            animation: spin 1s linear infinite;
+        }
+ 
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+ 
+        @media (max-width: 640px) {
+            .container {
+                margin: 10px;
+                padding: 15px !important;
+            }
+ 
+            h1 {
+                font-size: 1.5rem !important;
+            }
+ 
+            .stat-box {
+                padding: 15px !important;
+            }
+ 
+            .btn {
+                padding: 12px 20px !important;
+                font-size: 14px !important;
+            }
+        }
+    </style>
+</head>
+ 
+<body class="min-h-screen p-3 sm:p-5">
+    <div class="max-w-5xl mx-auto container p-5 sm:p-8">
+        <div class="text-center mb-6 sm:mb-8">
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 text-white">
+                <i class="fas fa-flag text-red-500 mr-3"></i> ئاڵای کوردستان لەسەر وێنە
+            </h1>
+            <p class="text-gray-400 text-sm sm:text-base">وێنەکەت بار بکە و ئاڵای کوردستان لەسەری دابنێ</p>
+        </div>
+ 
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 sm:mb-8">
+            <div class="stat-box text-white p-5 sm:p-6 rounded-2xl text-center shadow-lg">
+                <i class="fas fa-users text-3xl sm:text-4xl mb-3 text-blue-300"></i>
+                <h2 class="text-3xl sm:text-4xl mb-2 font-bold" id="onlineUsers">0</h2>
+                <p class="text-base sm:text-lg text-blue-200">کەس لەسەر هێڵ</p>
+            </div>
+            <div class="stat-box text-white p-5 sm:p-6 rounded-2xl text-center shadow-lg">
+                <i class="fas fa-image text-3xl sm:text-4xl mb-3 text-blue-300"></i>
+                <h2 class="text-3xl sm:text-4xl mb-2 font-bold" id="processedImages">0</h2>
+                <p class="text-base sm:text-lg text-blue-200">وێنەی دەستکاریکراو</p>
+            </div>
+        </div>
+ 
+        <div class="bg-slate-800 p-4 sm:p-8 rounded-2xl mb-6 sm:mb-8 text-center">
+            <div class="upload-area rounded-2xl p-6 sm:p-10 my-4 sm:my-5 cursor-pointer" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt text-4xl sm:text-6xl mb-4 sm:mb-5 text-blue-400"></i>
+                <div class="text-base sm:text-xl text-gray-300 mb-2 sm:mb-3">وێنەکانت ڕابکێشە بۆ ئێرە یان کلیک بکە</div>
+                <div class="text-xs sm:text-sm text-gray-500">پشتگیری لە JPG, PNG, GIF (چەند وێنە)</div>
+                <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+            </div>
+            <button class="btn-primary text-white py-3 sm:py-4 px-6 sm:px-8 rounded-xl text-base sm:text-lg cursor-pointer font-bold" onclick="document.getElementById('fileInput').click()">
+                <i class="fas fa-folder-open mr-3"></i>وێنە هەڵبژێرە
+            </button>
+        </div>
+ 
+        <!-- Gallery Section -->
+        <div id="gallerySection" class="hidden mt-6 sm:mt-8">
+            <div class="bg-slate-800 p-4 sm:p-8 rounded-2xl">
+                <h2 class="text-center text-white mb-5 text-2xl sm:text-3xl font-bold">
+                    <i class="fas fa-images text-blue-400 mr-3"></i> وێنە بارکراوەکان
+                </h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4" id="imageGallery">
+                </div>
+            </div>
+        </div>
+ 
+        <!-- Preview Section -->
+        <div id="previewSection" class="hidden mt-8">
+            <div class="bg-slate-800 p-4 sm:p-8 rounded-2xl">
+                <!--    <h2 class="text-center text-white mb-5 text-2xl sm:text-3xl font-bold">
+                    <i class="fas fa-eye text-blue-400 mr-3"></i> پێشبینین
+                </h2>-->
+ 
+                <!-- Flag Selection -->
+                <div class="mb-6">
+                    <h3 class="text-white text-lg sm:text-xl font-bold mb-4 text-center">
+                        <i class="fas fa-flag mr-3 text-red-500"></i>ئاڵای کوردستان هەڵبژێرە
+                    </h3>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-3" id="flagGallery">
+                        <!-- Flags will be loaded here -->
+                    </div>
+                </div>
+ 
+                <!-- Blending Mode Selection -->
+                <div class="mb-6">
+                    <h3 class="text-white text-lg sm:text-xl font-bold mb-4 text-center">
+                        <i class="fas fa-layer-group mr-3 text-purple-400"></i>دۆخی تێکەڵکردن
+                    </h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" id="blendModeGallery">
+                        <button onclick="selectBlendMode('normal')" class="blend-mode-btn bg-blue-600 text-white py-2 px-4 rounded-lg font-bold text-sm hover:bg-blue-700 transition-all" data-mode="normal">
+                            Normal
+                        </button>
+                        <button onclick="selectBlendMode('multiply')" class="blend-mode-btn bg-gray-600 text-white py-2 px-4 rounded-lg font-bold text-sm hover:bg-gray-700 transition-all" data-mode="multiply">
+                            Multiply
+                        </button>
+                        <button onclick="selectBlendMode('screen')" class="blend-mode-btn bg-gray-600 text-white py-2 px-4 rounded-lg font-bold text-sm hover:bg-gray-700 transition-all" data-mode="screen">
+                            Screen
+                        </button>
+                        <button onclick="selectBlendMode('overlay')" class="blend-mode-btn bg-gray-600 text-white py-2 px-4 rounded-lg font-bold text-sm hover:bg-gray-700 transition-all" data-mode="overlay">
+                            Overlay
+                        </button>
+                        <button onclick="selectBlendMode('darken')" class="blend-mode-btn bg-gray-600 text-white py-2 px-4 rounded-lg font-bold text-sm hover:bg-gray-700 transition-all" data-mode="darken">
+                            Darken
+                        </button>
+                        <button onclick="selectBlendMode('lighten')" class="blend-mode-btn bg-gray-600 text-white py-2 px-4 rounded-lg font-bold text-sm hover:bg-gray-700 transition-all" data-mode="lighten">
+                            Lighten
+                        </button>
+                        <button onclick="selectBlendMode('color-dodge')" class="blend-mode-btn bg-gray-600 text-white py-2 px-4 rounded-lg font-bold text-sm hover:bg-gray-700 transition-all" data-mode="color-dodge">
+                            Color Dodge
+                        </button>
+                        <button onclick="selectBlendMode('color-burn')" class="blend-mode-btn bg-gray-600 text-white py-2 px-4 rounded-lg font-bold text-sm hover:bg-gray-700 transition-all" data-mode="color-burn">
+                            Color Burn
+                        </button>
+                        <button onclick="selectBlendMode('hard-light')" class="blend-mode-btn bg-gray-600 text-white py-2 px-4 rounded-lg font-bold text-sm hover:bg-gray-700 transition-all" data-mode="hard-light">
+                            Hard Light
+                        </button>
+                        <button onclick="selectBlendMode('soft-light')" class="blend-mode-btn bg-gray-600 text-white py-2 px-4 rounded-lg font-bold text-sm hover:bg-gray-700 transition-all" data-mode="soft-light">
+                            Soft Light
+                        </button>
+                        <button onclick="selectBlendMode('difference')" class="blend-mode-btn bg-gray-600 text-white py-2 px-4 rounded-lg font-bold text-sm hover:bg-gray-700 transition-all" data-mode="difference">
+                            Difference
+                        </button>
+                        <button onclick="selectBlendMode('exclusion')" class="blend-mode-btn bg-gray-600 text-white py-2 px-4 rounded-lg font-bold text-sm hover:bg-gray-700 transition-all" data-mode="exclusion">
+                            Exclusion
+                        </button>
+                    </div>
+                </div>
+ 
+                <!-- Opacity Slider -->
+                <div class="slider-container">
+                    <div class="flex justify-between items-center mb-3">
+                        <label class="text-gray-300 font-bold text-sm sm:text-base">
+                            <i class="fas fa-adjust mr-3 text-blue-400"></i>ڕووناکی ئاڵا:
+                        </label>
+                        <span class="text-blue-400 font-bold text-lg sm:text-xl" id="opacityValue">35%</span>
+                    </div>
+                    <input type="range" id="opacitySlider" min="0" max="100" value="35" class="slider">
+                    <div class="flex justify-between text-xs text-gray-500 mt-2">
+                        <span>0%</span>
+                        <span>100%</span>
+                    </div>
+                </div>
+ 
+                <div class="text-center">
+                    <div class="inline-block">
+                        <canvas id="previewCanvas"></canvas>
+                    </div>
+                </div>
+ 
+                <div class="flex flex-col sm:flex-row gap-3 mt-6 justify-center">
+                    <button id="downloadBtn" class="btn-success text-white py-3 px-6 sm:px-8 rounded-xl text-base sm:text-lg cursor-pointer font-bold">
+                        <i class="fas fa-download mr-3"></i>دایبەزێنە
+                    </button>
+                    <button onclick="resetImage()" class="btn-secondary text-white py-3 px-6 sm:px-8 rounded-xl text-base sm:text-lg cursor-pointer font-bold">
+                        <i class="fas fa-redo mr-3"></i>دووبارە
+                    </button>
+                    <button onclick="document.getElementById('fileInput').click()" class="btn-primary text-white py-3 px-6 sm:px-8 rounded-xl text-base sm:text-lg cursor-pointer font-bold">
+                        <i class="fas fa-plus mr-3"></i>وێنەی زیاتر زیاد بکە
+                    </button>
+                </div>
+            </div>
+        </div>
+ 
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator" class="hidden text-center py-8">
+            <div class="loading mx-auto mb-3"></div>
+            <p class="text-gray-300 text-lg">وێنەکەت دەستکاری دەکرێت...</p>
+        </div>
+    </div>
+ 
+    <script>
+        let onlineUsers = 0;
+        let processedImages = 0;
+        let kurdistanFlags = {}; // Object to store all flag images
+        let selectedFlagName = 'kurdistan.png'; // Default flag
+        let kurdistanFlag = null; // Currently selected flag image
+        let userImages = []; // Array of uploaded images
+        let selectedImageIndex = -1; // Currently selected image
+        let canvas = null;
+        let ctx = null;
+        let currentOpacity = 0.35; // دیفەولت 35%
+        let currentBlendMode = 'normal'; // دیفەولت blending mode
+        let sessionId = null;
+        let pingInterval = null;
+ 
+        // List of all available flag files
+        const flagFiles = [
+            'kurdistan.png',
+            'kurdistan2.png',
+            'kurdistan3.png',
+            'kurdistan4.png',
+            'kurdistan5.png',
+            'kurdistan6.png',
+            'kurdistan7.png',
+            'kurdistan8.png',
+            'kurdistan9.png',
+            'kurdistan10.png',
+            'kurdistan11.png',
+            'kurdistan12.png',
+            'kurdistan13.png',
+            'kurdistan14.png'
+        ];
+ 
+        // دروستکردنی session ID
+        function getSessionId() {
+            if (!sessionId) {
+                sessionId = localStorage.getItem('sessionId');
+                if (!sessionId) {
+                    sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    localStorage.setItem('sessionId', sessionId);
+                }
+            }
+            return sessionId;
+        }
+ 
+        // بارکردنی هەموو ئاڵاکانی کوردستان
+        async function loadAllKurdistanFlags() {
+            const loadPromises = flagFiles.map(flagName => {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => {
+                        kurdistanFlags[flagName] = img;
+                        resolve(img);
+                    };
+                    img.onerror = () => {
+                        console.warn(`Failed to load flag: ${flagName}`);
+                        resolve(null);
+                    };
+                    img.src = `assets/${flagName}`;
+                });
+            });
+ 
+            await Promise.all(loadPromises);
+ 
+            // Set default flag
+            if (kurdistanFlags[selectedFlagName]) {
+                kurdistanFlag = kurdistanFlags[selectedFlagName];
+            } else if (kurdistanFlags['kurdistan.png']) {
+                kurdistanFlag = kurdistanFlags['kurdistan.png'];
+                selectedFlagName = 'kurdistan.png';
+            }
+ 
+            displayFlagGallery();
+            return kurdistanFlag;
+        }
+ 
+        // پیشاندانی gallery ی ئاڵاکان
+        function displayFlagGallery() {
+            const gallery = document.getElementById('flagGallery');
+            if (!gallery) return;
+ 
+            gallery.innerHTML = flagFiles.map(flagName => {
+                const isSelected = flagName === selectedFlagName;
+                const flagImg = kurdistanFlags[flagName];
+ 
+                if (!flagImg) return '';
+ 
+                return `
+                    <div class="relative cursor-pointer transition-all duration-300 ${isSelected ? 'ring-4 ring-red-500 scale-110' : 'hover:scale-105 hover:ring-2 hover:ring-blue-400'}" 
+                         onclick="selectFlag('${flagName}')" 
+                         title="${flagName}">
+                        <img src="assets/${flagName}" alt="${flagName}" class="w-full h-16 sm:h-20 object-cover rounded-lg shadow-lg border-2 ${isSelected ? 'border-red-500' : 'border-gray-600'}">
+                        <div class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold ${isSelected ? '' : 'hidden'}">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-xs px-1 py-0.5 rounded-b-lg text-center truncate">
+                            ${flagName.replace('kurdistan', '').replace('.png', '') || '1'}
+                        </div>
+                    </div>
+                `;
+            }).filter(html => html !== '').join('');
+        }
+ 
+        // هەڵبژاردنی ئاڵا
+        function selectFlag(flagName) {
+            if (!kurdistanFlags[flagName]) {
+                console.error(`Flag not loaded: ${flagName}`);
+                return;
+            }
+ 
+            selectedFlagName = flagName;
+            kurdistanFlag = kurdistanFlags[flagName];
+ 
+            // Update gallery display
+            displayFlagGallery();
+ 
+            // Update preview if image is selected
+            if (selectedImageIndex >= 0 && selectedImageIndex < userImages.length) {
+                const selectedImage = userImages[selectedImageIndex];
+                if (selectedImage.image) {
+                    combineImages(selectedImage.image, currentOpacity, false); // Don't count on flag change
+                }
+            }
+        }
+ 
+        // Ping بۆ سێرڤەر بۆ نیشاندانی لەسەر هێڵ
+        async function pingServer() {
+            try {
+                const currentSessionId = getSessionId();
+                // Sanitize session ID for URL
+                const safeSessionId = encodeURIComponent(currentSessionId);
+                const response = await fetch(`api.php?action=ping&sessionId=${safeSessionId}`, {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+ 
+                if (!response.ok) {
+                    if (response.status === 429) {
+                        console.warn('Rate limit exceeded');
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
+ 
+                const data = await response.json();
+ 
+                if (data && data.success) {
+                    onlineUsers = parseInt(data.onlineUsers) || 0;
+                    if (data.sessionId && validateSessionId(data.sessionId)) {
+                        sessionId = data.sessionId;
+                        localStorage.setItem('sessionId', sessionId);
+                    }
+                    updateStats();
+                }
+            } catch (error) {
+                console.error('هەڵە لە ping:', error);
+                // Don't show error to user, just log it
+            }
+        }
+ 
+        // Validate session ID format
+        function validateSessionId(id) {
+            if (!id || typeof id !== 'string') return false;
+            if (id.length > 100) return false;
+            return /^[a-zA-Z0-9_-]+$/.test(id);
+        }
+ 
+        // بارکردنی داتا لە سێرڤەر
+        async function loadData() {
+            try {
+                const response = await fetch('api.php?action=get', {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+ 
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+ 
+                const data = await response.json();
+ 
+                if (data && data.success) {
+                    processedImages = parseInt(data.processedImages) || 0;
+                    onlineUsers = parseInt(data.onlineUsers) || 0;
+ 
+                    // Validate values
+                    if (processedImages < 0) processedImages = 0;
+                    if (onlineUsers < 0) onlineUsers = 0;
+                }
+            } catch (error) {
+                console.error('هەڵە لە بارکردنی داتا:', error);
+                // Don't update stats on error to prevent showing wrong data
+            }
+ 
+            updateStats();
+        }
+ 
+        // ژماردنەوەی دایبەزاندن لە سێرڤەر (تەنها لێرە)
+        async function countDownload() {
+            try {
+                const response = await fetch('api.php?action=count_download', {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+ 
+                if (!response.ok) {
+                    if (response.status === 429) {
+                        console.warn('Rate limit exceeded');
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
+ 
+                const result = await response.json();
+                if (result && result.success) {
+                    // Update local count from server response
+                    processedImages = parseInt(result.processedImages) || 0;
+                    updateStats();
+                }
+            } catch (error) {
+                console.error('هەڵە لە ژماردنەوەی دایبەزاندن:', error);
+                // Don't show error to user, just log it
+            }
+        }
+ 
+        // نوێکردنەوەی ئامارەکان
+        function updateStats() {
+            // Sanitize values and prevent XSS
+            const processedEl = document.getElementById('processedImages');
+            const onlineEl = document.getElementById('onlineUsers');
+ 
+            if (processedEl) {
+                processedEl.textContent = Math.max(0, parseInt(processedImages) || 0);
+            }
+ 
+            if (onlineEl) {
+                onlineEl.textContent = Math.max(0, parseInt(onlineUsers) || 0);
+            }
+        }
+ 
+        // تێکەڵکردنی وێنەکان
+        function combineImages(userImg, opacity = currentOpacity, shouldCount = false) {
+            if (!kurdistanFlag || !userImg) return;
+ 
+            canvas = document.getElementById('previewCanvas');
+            ctx = canvas.getContext('2d');
+ 
+            // دانانی قەبارەی canvas بە یەکسان لەگەڵ وێنەی بەکارهێنەر
+            canvas.width = userImg.width;
+            canvas.height = userImg.height;
+ 
+            // وێنەی بەکارهێنەر دابنێ
+            ctx.drawImage(userImg, 0, 0);
+ 
+            // حسابکردنی قەبارەی ئاڵا بە پارێزگاری aspect ratio
+            const flagAspectRatio = kurdistanFlag.width / kurdistanFlag.height;
+            const canvasAspectRatio = canvas.width / canvas.height;
+ 
+            let flagWidth, flagHeight, flagX, flagY;
+ 
+            if (flagAspectRatio > canvasAspectRatio) {
+                // ئاڵا پانترە - بەرزی بپڕێت
+                flagHeight = canvas.height;
+                flagWidth = flagHeight * flagAspectRatio;
+                flagX = (canvas.width - flagWidth) / 2; // ناوەڕاست
+                flagY = 0;
+            } else {
+                // ئاڵا درێژترە - پانی بپڕێت
+                flagWidth = canvas.width;
+                flagHeight = flagWidth / flagAspectRatio;
+                flagX = 0;
+                flagY = (canvas.height - flagHeight) / 2; // ناوەڕاست
+            }
+ 
+            // ئاڵای کوردستان بە opacity و blending mode دابنێ لە ناوەڕاست
+            ctx.globalAlpha = opacity;
+            ctx.globalCompositeOperation = currentBlendMode;
+            ctx.drawImage(kurdistanFlag, flagX, flagY, flagWidth, flagHeight);
+            ctx.globalAlpha = 1.0;
+            ctx.globalCompositeOperation = 'source-over'; // Reset to normal
+ 
+            // Don't count here - only count on server when download happens
+        }
+ 
+        // پیشاندانی gallery
+        function displayGallery() {
+            const gallery = document.getElementById('imageGallery');
+            const gallerySection = document.getElementById('gallerySection');
+ 
+            if (userImages.length === 0) {
+                gallerySection.classList.add('hidden');
+                return;
+            }
+ 
+            gallerySection.classList.remove('hidden');
+ 
+            gallery.innerHTML = userImages.map((imgData, index) => {
+                const isSelected = index === selectedImageIndex;
+                return `
+                    <div class="relative cursor-pointer transition-all duration-300 ${isSelected ? 'ring-4 ring-blue-500 scale-105' : 'hover:scale-105'}" onclick="selectImage(${index})">
+                        <img src="${imgData.data}" alt="وێنە ${index + 1}" class="w-full h-24 sm:h-32 object-cover rounded-lg shadow-lg">
+                        <div class="absolute top-1 right-1 bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold ${isSelected ? '' : 'hidden'}">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="absolute bottom-1 left-1 bg-black/50 text-white text-xs px-2 py-1 rounded">
+                            ${index + 1}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+ 
+        // هەڵبژاردنی وێنە
+        function selectImage(index) {
+            if (index < 0 || index >= userImages.length) return;
+ 
+            selectedImageIndex = index;
+            const selectedImage = userImages[index];
+ 
+            // بارکردنی وێنەی هەڵبژێردراو
+            const img = new Image();
+            img.onload = function() {
+                combineImages(img, currentOpacity, false); // Don't count on selection/preview
+                document.getElementById('previewSection').classList.remove('hidden');
+                displayGallery();
+            };
+            img.src = selectedImage.data;
+        }
+ 
+        // گۆڕینی وێنەی هەڵبژێردراو
+        function replaceSelectedImage(file) {
+            if (selectedImageIndex < 0 || selectedImageIndex >= userImages.length) return;
+ 
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Validate image dimensions
+                    const maxDimension = 10000;
+                    if (img.width > maxDimension || img.height > maxDimension) {
+                        alert('قەبارەی وێنە زۆر گەورەیە. تکایە وێنەیەکی بچووکتر هەڵبژێرە');
+                        return;
+                    }
+ 
+                    // Replace the selected image
+                    userImages[selectedImageIndex] = {
+                        data: e.target.result,
+                        name: file.name,
+                        timestamp: new Date().toISOString()
+                    };
+ 
+                    // Update preview immediately
+                    combineImages(img, currentOpacity);
+                    displayGallery();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+ 
+        // هەڵبژاردنی blending mode
+        function selectBlendMode(mode) {
+            currentBlendMode = mode;
+ 
+            // Update button states
+            document.querySelectorAll('.blend-mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('active');
+                }
+            });
+ 
+            // Update preview if image is selected
+            if (selectedImageIndex >= 0 && selectedImageIndex < userImages.length) {
+                const selectedImage = userImages[selectedImageIndex];
+                if (selectedImage.image) {
+                    combineImages(selectedImage.image, currentOpacity, false);
+                }
+            }
+        }
+ 
+        // نوێکردنەوەی opacity
+        function updateOpacity() {
+            const slider = document.getElementById('opacitySlider');
+            let value = parseInt(slider.value);
+ 
+            // Validate and clamp value
+            if (isNaN(value)) {
+                value = 35;
+            }
+            value = Math.max(0, Math.min(100, value));
+ 
+            currentOpacity = value / 100;
+ 
+            // Sanitize output to prevent XSS
+            const opacityValueEl = document.getElementById('opacityValue');
+            if (opacityValueEl) {
+                opacityValueEl.textContent = value + '%';
+            }
+ 
+            // Update preview if image is selected
+            if (selectedImageIndex >= 0 && selectedImageIndex < userImages.length) {
+                const selectedImage = userImages[selectedImageIndex];
+                if (selectedImage.image) {
+                    combineImages(selectedImage.image, currentOpacity, false);
+                }
+            }
+        }
+ 
+        // Validation functions
+        function isValidImageType(file) {
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+            return allowedTypes.includes(file.type);
+        }
+ 
+        function isValidFileSize(file) {
+            const maxSize = 10 * 1024 * 1024; // 10MB
+            return file.size <= maxSize;
+        }
+ 
+        function sanitizeFileName(fileName) {
+            // Remove any path components and dangerous characters
+            return fileName.replace(/[^a-zA-Z0-9._-]/g, '_').substring(0, 100);
+        }
+ 
+        // بارکردنی وێنەکان
+        function handleFileSelect(event) {
+            const files = event.target.files || event.dataTransfer?.files;
+ 
+            if (!files || files.length === 0) {
+                alert('تکایە فایلێک هەڵبژێرە');
+                return;
+            }
+ 
+            document.getElementById('loadingIndicator').classList.remove('hidden');
+            let loadedCount = 0;
+            let errorCount = 0;
+            const totalFiles = files.length;
+ 
+            Array.from(files).forEach((file, fileIndex) => {
+                // Validate file type
+                if (!isValidImageType(file)) {
+                    errorCount++;
+                    if (errorCount === totalFiles) {
+                        alert('تکایە فایلێکی وێنە هەڵبژێرە (JPG, PNG, GIF, WEBP)');
+                        document.getElementById('loadingIndicator').classList.add('hidden');
+                    }
+                    return;
+                }
+ 
+                // Validate file size
+                if (!isValidFileSize(file)) {
+                    errorCount++;
+                    if (errorCount === totalFiles) {
+                        alert('قەبارەی فایل زۆر گەورەیە. تکایە فایلێکی بچووکتر هەڵبژێرە (کەمتر لە 10MB)');
+                        document.getElementById('loadingIndicator').classList.add('hidden');
+                    }
+                    return;
+                }
+ 
+                const reader = new FileReader();
+ 
+                reader.onerror = function() {
+                    errorCount++;
+                    if (loadedCount + errorCount === totalFiles) {
+                        document.getElementById('loadingIndicator').classList.add('hidden');
+                    }
+                };
+ 
+                reader.onload = function(e) {
+                    try {
+                        const img = new Image();
+ 
+                        img.onerror = function() {
+                            errorCount++;
+                            if (loadedCount + errorCount === totalFiles) {
+                                document.getElementById('loadingIndicator').classList.add('hidden');
+                            }
+                        };
+ 
+                        img.onload = function() {
+                            // Validate image dimensions
+                            const maxDimension = 10000;
+                            if (img.width > maxDimension || img.height > maxDimension) {
+                                errorCount++;
+                                if (loadedCount + errorCount === totalFiles) {
+                                    alert('قەبارەی وێنە زۆر گەورەیە. تکایە وێنەیەکی بچووکتر هەڵبژێرە');
+                                    document.getElementById('loadingIndicator').classList.add('hidden');
+                                }
+                                return;
+                            }
+ 
+                            // Add image to array
+                            userImages.push({
+                                data: e.target.result,
+                                name: file.name,
+                                timestamp: new Date().toISOString(),
+                                image: img
+                            });
+ 
+                            loadedCount++;
+ 
+                            // If first image, select it automatically
+                            if (loadedCount === 1 && userImages.length === 1) {
+                                selectedImageIndex = 0;
+                                combineImages(img, currentOpacity, false); // Don't count on preview
+                                document.getElementById('previewSection').classList.remove('hidden');
+                            }
+ 
+                            // Update gallery
+                            displayGallery();
+ 
+                            // Hide loading when all files are processed
+                            if (loadedCount + errorCount === totalFiles) {
+                                document.getElementById('loadingIndicator').classList.add('hidden');
+ 
+                                // Don't count here - only count when actually processed with flag
+                                // Stats will be updated when user downloads or processes image
+                            }
+                        };
+ 
+                        img.src = e.target.result;
+                    } catch (error) {
+                        console.error('Error processing image:', error);
+                        errorCount++;
+                        if (loadedCount + errorCount === totalFiles) {
+                            document.getElementById('loadingIndicator').classList.add('hidden');
+                        }
+                    }
+                };
+ 
+                reader.readAsDataURL(file);
+            });
+ 
+            // Reset input
+            event.target.value = '';
+        }
+ 
+        // دایبەزاندنی وێنە
+        function downloadImage() {
+            if (!canvas) {
+                alert('هیچ وێنەیەک بۆ دایبەزاندن نییە');
+                return;
+            }
+ 
+            try {
+                // Show loading
+                const downloadBtn = document.getElementById('downloadBtn');
+                const originalText = downloadBtn.innerHTML;
+                downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-3"></i>دەستکاری دەکرێت...';
+                downloadBtn.disabled = true;
+ 
+                canvas.toBlob(function(blob) {
+                    if (!blob) {
+                        alert('هەڵە لە دروستکردنی فایل');
+                        downloadBtn.innerHTML = originalText;
+                        downloadBtn.disabled = false;
+                        return;
+                    }
+ 
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(blob);
+                    // Sanitize filename
+                    const timestamp = Date.now();
+                    link.download = 'kurdistan_flag_' + timestamp + '.png';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+ 
+                    // Clean up after a delay
+                    setTimeout(() => {
+                        URL.revokeObjectURL(link.href);
+                    }, 100);
+ 
+                    // Count on server-side only (secure) - works on mobile too
+                    countDownload().then(() => {
+                        downloadBtn.innerHTML = originalText;
+                        downloadBtn.disabled = false;
+                    }).catch(() => {
+                        downloadBtn.innerHTML = originalText;
+                        downloadBtn.disabled = false;
+                    });
+                }, 'image/png');
+            } catch (error) {
+                console.error('Error downloading image:', error);
+                alert('هەڵە لە دایبەزاندنی وێنە');
+                const downloadBtn = document.getElementById('downloadBtn');
+                downloadBtn.innerHTML = '<i class="fas fa-download mr-3"></i>دایبەزێنە';
+                downloadBtn.disabled = false;
+            }
+        }
+ 
+        // دووبارەکردنەوە
+        function resetImage() {
+            document.getElementById('previewSection').classList.add('hidden');
+            document.getElementById('gallerySection').classList.add('hidden');
+            document.getElementById('fileInput').value = '';
+            userImages = [];
+            selectedImageIndex = -1;
+            canvas = null;
+            currentOpacity = 0.35;
+            document.getElementById('opacitySlider').value = 35;
+            document.getElementById('opacityValue').textContent = '35%';
+        }
+ 
+        // دامەزراندنی event listeners
+        document.addEventListener('DOMContentLoaded', async function() {
+            // بارکردنی هەموو ئاڵاکانی کوردستان
+            await loadAllKurdistanFlags();
+ 
+            // بارکردنی داتا
+            await loadData();
+ 
+            // دەستپێکردنی ping بۆ نیشاندانی لەسەر هێڵ
+            await pingServer(); // یەکەم ping
+            pingInterval = setInterval(pingServer, 120000); // هەر 2 خولەک جارێک (کەمکردنەوەی بار لەسەر سێرڤەر)
+ 
+            // Set initial blend mode button state
+            selectBlendMode('normal');
+ 
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const opacitySlider = document.getElementById('opacitySlider');
+ 
+            uploadArea.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileSelect);
+            downloadBtn.addEventListener('click', downloadImage);
+            opacitySlider.addEventListener('input', updateOpacity);
+ 
+            // drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+ 
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+ 
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                handleFileSelect(e);
+            });
+ 
+            // نوێکردنەوەی داتا هەر 3 خولەک جارێک (کەمکردنەوەی بار لەسەر سێرڤەر)
+            setInterval(function() {
+                loadData();
+            }, 180000);
+ 
+            // پاککردنەوەی interval کاتێک ماڵپەڕ دەخرێتە داخراو
+            window.addEventListener('beforeunload', function() {
+                if (pingInterval) {
+                    clearInterval(pingInterval);
+                }
+            });
+ 
+            // Ping کاتێک ماڵپەڕ دەگەڕێتەوە (visibility change)
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    pingServer();
+                }
+            });
+        });
+    </script>
+</body>
+ 
+</html>
